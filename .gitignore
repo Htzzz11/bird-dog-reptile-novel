@@ -1,0 +1,15 @@
+# data and outputs
+data/*
+!data/README.md
+checkpoints/
+results/**/*.pt
+*.ckpt
+wandb/
+runs/
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+.DS_Store
