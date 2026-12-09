@@ -19,12 +19,16 @@ Baseline (CLIP ViT-B/32):
 ## Plan (from the proposal)
 Every model outputs one distribution over leaves: training subclasses, "novel subclass of k" for each superclass k, and "novel superclass". Both required outputs are marginals of it, and hard labels are decoded top-down.
 
-- **V0** CLIP B/32 baseline and a prior-only predictor
-- **V1** CNN from scratch and a fine-tuned ResNet-50 (augmentation, weight decay, dropout, early stopping), with max-softmax novelty
-- **V2** frozen vs partially fine-tuned CLIP / DINOv2 features, with Mahalanobis and k-NN novelty at each level
-- **V3** deep ensembles / MC dropout, mutual-information novelty, temperature scaling
-- **V4** open-vocabulary CLIP prompts (if external text is allowed)
-- **V5** transductive EM estimate of the test priors over all leaves
+| Version | Owner | Scope |
+|---|---|---|
+| **V0** | Tianzhi | CLIP B/32 baseline and prior-only predictor |
+| **V1** | Kien | CNN from scratch and fine-tuned ResNet-50, with max-softmax novelty |
+| **V2** | Joseph | Frozen and partially fine-tuned CLIP/DINOv2 features, Mahalanobis distance, and k-NN distance |
+| **V3** | Kien | MC dropout, deep ensembles, predictive uncertainty, and temperature scaling |
+| **V4** | Joseph | Open-vocabulary CLIP prompts using permitted external text |
+| **V5** | Tianzhi | Validation-derived, non-transductive prior correction and final ensembling |
+
+Test images must be predicted independently. V5 must not aggregate statistics across the hidden test set unless the course staff explicitly changes that rule.
 
 Validation: folds that hold out some subclasses per superclass plus one whole superclass as pseudo-novel, with class priors resampled from a Dirichlet (novel fraction up to 0.8).
 
@@ -33,6 +37,17 @@ Validation: folds that hold out some subclasses per superclass plus one whole su
 
 ## Layout
 - `data/` competition data (git-ignored)
-- `src/` code
-- `notebooks/` exploration
-- `results/` metrics and plots
+- `src/bdrn/shared/` common loaders, folds, metrics, calibration, hierarchy, and output utilities
+- `src/bdrn/v0_baseline/` Tianzhi's baseline implementations
+- `src/bdrn/v1_supervised/` Kien's supervised models
+- `src/bdrn/v2_features/` Joseph's pretrained-feature methods
+- `src/bdrn/v3_uncertainty/` Kien's uncertainty methods
+- `src/bdrn/v4_open_vocabulary/` Joseph's open-vocabulary experiments
+- `src/bdrn/v5_prior_correction/` Tianzhi's prior correction and ensemble
+- `configs/` version-specific experiment configurations
+- `notebooks/` owner-specific exploration only
+- `scripts/` shared evaluation, submission, and report-generation entry points
+- `results/` generated tables and figures; large model outputs stay on the shared Drive
+- `report/` LaTeX report source, generated tables, and figures
+
+See [`docs/ownership.md`](docs/ownership.md) for the branch workflow, directory rules, and completion checklist.
