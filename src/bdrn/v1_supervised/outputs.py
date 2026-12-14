@@ -127,7 +127,8 @@ def git_commit() -> str:
         return subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], text=True,
                                        cwd=Path(__file__).parent, stderr=subprocess.DEVNULL).strip()
     except Exception:
-        return "nogit"
+        f = Path(__file__).resolve().parents[3] / "COMMIT"
+        return f.read_text().strip() if f.exists() else "nogit"
 
 
 def run_dir(out_root: Path, model: str, run: str | None = None) -> Path:
