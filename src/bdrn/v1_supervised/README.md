@@ -29,8 +29,8 @@ Report tables: `python -m bdrn.v1_supervised.report_tables` turns the evaluator 
 
 ## Locked run
 
-- Run ID `2026-12-14_kien`, code at commit `c5a518d` (branch `kien-v1-v3`; the commit only re-saved
-  the notebook from Colab, so the code equals `a18e841`). A100, seed 0.
+- Run ID `2026-12-14_kien`, A100, seed 0. The runs' `meta.json` record commit `c5a518d`; the branch
+  history was later rewritten (authorship only, same files), so that code is now commit `ecf9d2a`.
 - Outputs on the shared Drive: `bdrn/outputs/<model>/2026-12-14_kien/` for `cnn_scratch`,
   `cnn_scratch_mc20`, `resnet50_ft`, `resnet50_ft_mc{5,20,50}`, the ablations `resnet50_ft_{no_aug,
   basic_aug,no_wd,no_dropout,no_es}`; ensemble members `resnet50_ft/2026-12-14_kien_s{1..4}`.
