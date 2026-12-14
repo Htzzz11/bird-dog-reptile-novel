@@ -33,7 +33,7 @@ Test images must be predicted independently. V5 must not aggregate statistics ac
 Validation: folds that hold out some subclasses per superclass plus one whole superclass as pseudo-novel, with class priors resampled from a Dirichlet (novel fraction up to 0.8).
 
 ## Deadlines
-- Final report (4–6 pages, NeurIPS style) + code: **2026-12-14, 2:00 pm**
+- Final report (4–6 pages, NeurIPS style) + code: **2026-12-18, 11:59 pm**
 
 ## Layout
 - `data/` competition data (git-ignored)
