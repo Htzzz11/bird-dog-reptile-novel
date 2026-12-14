@@ -11,3 +11,12 @@ Common code belongs here:
 - run metadata validation.
 
 Version folders must import these utilities instead of maintaining private copies.
+
+## Modules
+
+| Module | Use it for |
+|---|---|
+| `data.py` | `load_split(fold, split)`, `fold_info(fold)`, `split_names(...)` (row order of output files), `targets(...)`, `sub_to_super()` |
+| `outputs.py` | `new_run_dir(model)`, `write_output(...)`, `write_meta(...)`; check a run with `uv run python -m bdrn.shared.outputs validate <run_dir>` |
+| `leaf.py` | `compose(p_super, p_sub, g0, gk, s2s)` → 91 leaves, `marginals(P)`, `decode(P)` |
+| `metrics.py` | Official metrics, `evaluate(...)` under raw / baseline-implied / Dirichlet label shift, AUROC, ECE |
