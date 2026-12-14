@@ -1,0 +1,5 @@
+{"model": "resnet50_ft", "arch": "resnet50", "pretrained": true, "img_size": 128, "augment": "strong",
+ "epochs": 25, "batch_size": 128, "lr": 1e-3, "backbone_lr_mult": 0.1, "weight_decay": 0.05,
+ "dropout": 0.3, "label_smoothing": 0.0, "early_stopping": true, "patience": 5, "warmup_epochs": 1,
+ "tta_flip": true, "calibrate": true, "mc_samples": 20, "seed": 0,
+ "note": "V1 ImageNet ResNet-50 fine-tuned at 128px, full regularisation"}

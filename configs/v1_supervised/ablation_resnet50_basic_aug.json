@@ -1,0 +1,22 @@
+{
+ "model": "resnet50_ft_basic_aug",
+ "arch": "resnet50",
+ "pretrained": true,
+ "img_size": 128,
+ "augment": "basic",
+ "epochs": 25,
+ "batch_size": 128,
+ "lr": 0.001,
+ "backbone_lr_mult": 0.1,
+ "weight_decay": 0.05,
+ "dropout": 0.3,
+ "label_smoothing": 0.0,
+ "early_stopping": true,
+ "patience": 5,
+ "warmup_epochs": 1,
+ "tta_flip": true,
+ "calibrate": true,
+ "mc_samples": 0,
+ "seed": 0,
+ "note": "V1 ablation: resnet50_ft with augment=\"basic\""
+}

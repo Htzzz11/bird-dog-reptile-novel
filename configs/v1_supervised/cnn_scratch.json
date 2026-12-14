@@ -1,0 +1,4 @@
+{"model": "cnn_scratch", "arch": "cnn", "pretrained": false, "img_size": 64, "augment": "strong",
+ "epochs": 60, "batch_size": 128, "lr": 2e-3, "weight_decay": 5e-4, "dropout": 0.3, "dropout2d": 0.1,
+ "label_smoothing": 0.0, "early_stopping": true, "patience": 10, "tta_flip": true, "calibrate": true,
+ "mc_samples": 20, "seed": 0, "note": "V1 CNN from scratch, full regularisation"}
