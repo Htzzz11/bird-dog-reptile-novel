@@ -47,4 +47,5 @@ and `cnn_scratch_mc20`; deep ensemble of 5 seeds: `resnet50_ft_ens5`. Scores in
 - [x] Standard output files
 - [x] Fold results (run `2026-12-14_kien`)
 - [x] Report tables generated (`report/tables/v1_v3_main.tex`, `v3_mc_samples.tex`)
-- [ ] Report text
+- [x] Report section draft (`report/sections/v1_v3.tex`)
+- [ ] Team review and merge

@@ -1,0 +1,112 @@
+% V1/V3 methods, experiments and ablations (owner: Kien Giang).
+% Every number below is a macro from tables/v1_v3_numbers.tex, generated together with the tables
+% by `python -m bdrn.v1_supervised.report_tables` from results/tables/*.csv; do not type values.
+% Needs: amsmath, booktabs, graphicx. Paths are relative to report/ (main.tex).
+\input{tables/v1_v3_numbers}
+
+\subsection{V1: supervised models trained end to end}
+\label{sec:v1}
+
+\paragraph{Models.} V1 trains two networks with a shared trunk and two linear heads, one over the
+known superclasses and one over the known subclasses, behind a dropout layer ($p=0.3$). The first
+is a VGG-style CNN trained from scratch on the $64\times64$ images (four stages of two
+$3\times3$ convolutions with batch normalisation, widths 64--512, global average pooling). The
+second is an ImageNet-pretrained ResNet-50 fine-tuned end to end at $128\times128$; the new heads
+use a learning rate of $10^{-3}$ and the pretrained trunk ten times less, so the ImageNet features
+are adapted rather than overwritten. Both minimise the sum of the two cross-entropies with AdamW,
+a one-epoch warm-up and a cosine schedule.
+
+\paragraph{Regularisation.} Following the course hints, all models use (i) data augmentation
+(random resized crops and flips, plus RandAugment, colour jitter and random erasing),
+(ii) weight decay, (iii) dropout before the heads, and (iv) early stopping on a stratified 10\%
+of each fold's training images, which never contain held-out classes. Predictions average the
+image and its horizontal flip, and every test image is predicted on its own.
+
+\paragraph{Calibration and novelty scores.} After training, one temperature per head is fitted on
+the same held-back 10\% by minimising the negative log-likelihood. Each model then outputs the
+closed-set distributions $p(k\mid x)$ and $p(c\mid x)$ together with novelty scores for the two
+novelty probabilities $g_0$ (novel superclass) and $g_k$ (novel subclass of $k$) of the leaf model.
+For logits $f(x)$ and temperature $T$ we compare
+\begin{equation}
+  s_{\mathrm{MSP}}(x) = -\max_j \operatorname{softmax}_j\!\big(f(x)/T\big), \qquad
+  s_{\mathrm{E}}(x) = -T \log \sum_j \exp\!\big(f_j(x)/T\big),
+  \label{eq:v1-scores}
+\end{equation}
+the maximum-softmax probability of the proposal and the energy score, which keeps the logits'
+magnitude that the softmax discards. $g_k$ uses the same scores computed on the subclass logits of
+superclass $k$ only. Scores are mapped to probabilities by the leave-one-fold-out Platt scaling of
+the shared method and composed into leaves.
+
+\subsection{V3: predictive uncertainty}
+\label{sec:v3}
+
+\paragraph{MC dropout} keeps the dropout layer active at test time (batch normalisation frozen)
+and averages $S$ stochastic passes, $\bar p(x) = \frac1S\sum_{s} p_s(x)$. \textbf{Deep ensembles}
+train $M=5$ ResNet-50s that differ only in their random seed and average their calibrated
+predictions in the same way. Both give the mutual information between the prediction and the model
+\begin{equation}
+  s_{\mathrm{MI}}(x) = H\big[\bar p(x)\big] - \frac1S \sum_{s=1}^{S} H\big[p_s(x)\big],
+  \label{eq:v3-mi}
+\end{equation}
+which is large when samples or members disagree; the proposal uses it for $g$. For ensembles we
+also average each member's energy score~\eqref{eq:v1-scores}.
+
+\subsection{Experiments}
+\label{sec:v1v3-exp}
+
+All numbers are pooled over the six validation folds, each of which holds out some subclasses per
+superclass and one superclass as pseudo-novel. They use the folds' natural class frequencies and
+are therefore not directly comparable to the test-set baseline; prior correction is the subject
+of V5. Table~\ref{tab:v1v3-main} reports the proposal's scores (top) and energy scores (bottom).
+
+\paragraph{The closed-set problem is solved; novelty is the bottleneck.} On seen images the
+fine-tuned ResNet-50 classifies \VOneVThreeResClosedSuper\% of superclasses and
+\VOneVThreeResClosedSub\% of subclasses correctly (CNN: \VOneVThreeCnnClosedSub\% of subclasses).
+Yet with maximum-softmax scores it separates novel from known superclasses with an AUROC of only
+\VOneVThreeResMspAurocSuper{}, worse than the CNN trained from scratch (\VOneVThreeCnnMspAurocSuper).
+Fine-tuning makes the network confident on almost every image, so the calibrated threshold must
+either reject many seen images (\VOneVThreeResMspSuperSeen\% seen superclass accuracy) or miss the
+novel ones.
+
+\paragraph{The novelty score matters more than the model.} Energy scores raise the ResNet-50's
+novel-superclass AUROC from \VOneVThreeResMspAurocSuper{} to \VOneVThreeResEnergyAurocSuper{} and
+lower its superclass cross-entropy from \VOneVThreeResMspSuperCE{} to \VOneVThreeResEnergySuperCE.
+Mutual information also improves on maximum-softmax (AUROC \VOneVThreeMcMiAurocSuper{} with MC
+dropout, \VOneVThreeEnsMiAurocSuper{} with the ensemble) but stays well below energy.
+
+\paragraph{Ensembles help; MC dropout does not.} The best V1/V3 model is the five-seed ensemble
+with averaged energy scores: superclass and subclass cross-entropy \VOneVThreeEnsSuperCE{} and
+\VOneVThreeEnsSubCE, accuracy \VOneVThreeEnsSuperAcc\% and \VOneVThreeEnsSubAcc\%, novelty AUROC
+\VOneVThreeEnsAurocSuper{} and \VOneVThreeEnsAurocSub. Its superclass cross-entropy is below the
+members' mean (\VOneVThreeSeedSuperCEMean{} $\pm$ \VOneVThreeSeedSuperCEStd), as expected from the
+convexity of cross-entropy. MC dropout leaves the predictions almost unchanged
+(Table~\ref{tab:v3-mc-samples}): the energy results are identical for $T=5$, 20 and 50 passes, and
+the mutual information gains little beyond 20 passes (AUROC \VOneVThreeMcFiveMiAurocSuper,
+\VOneVThreeMcTwentyMiAurocSuper, \VOneVThreeMcFiftyMiAurocSuper). With dropout only before the
+heads, the stochastic passes differ too little to expose the trunk's uncertainty.
+
+\paragraph{Regularisation ablations.} Table~\ref{tab:v1-ablations} removes one regulariser at a
+time (seed 0). To tell effects from noise we score the five ensemble members separately: across
+seeds the superclass cross-entropy ranges from \VOneVThreeSeedSuperCEMin{} to
+\VOneVThreeSeedSuperCEMax{} and the novel-superclass AUROC is
+\VOneVThreeSeedAurocSuperMean{} $\pm$ \VOneVThreeSeedAurocSuperStd. Against this spread, removing
+weight decay, dropout or early stopping changes every metric by about as much as a change of seed:
+with a pretrained trunk, a small backbone learning rate and a schedule that decays to zero,
+fine-tuning barely overfits.
+Augmentation is the only regulariser that matters. Without it, seen subclass accuracy drops to
+\VOneVThreeNoAugClosedSub\% (\VOneVThreeSeedClosedSubMean{} $\pm$ \VOneVThreeSeedClosedSubStd\%
+across seeds), the novel-subclass AUROC to \VOneVThreeNoAugAurocSub{}
+(\VOneVThreeSeedAurocSubMean{} $\pm$ \VOneVThreeSeedAurocSubStd) and the subclass cross-entropy
+rises to \VOneVThreeNoAugSubCE; with crops and flips only, accuracy recovers to
+\VOneVThreeBasicAugClosedSub\%. Without augmentation the novel-superclass AUROC is \VOneVThreeNoAugAurocSuper, only
+marginally above the best seed, too small a difference to claim from a single run.
+With maximum-softmax scores it does help (AUROC \VOneVThreeNoAugMspAurocSuper{} without
+augmentation against \VOneVThreeSeedMspAurocSuperMean{} $\pm$ \VOneVThreeSeedMspAurocSuperStd).
+
+\paragraph{Limitations.} The energy score was selected on the same folds it is evaluated on, the
+ablations use a single seed, the ensemble is not re-calibrated after averaging, and the fold models
+see fewer classes than the final model trained on all data.
+
+\input{tables/v1_v3_main}
+\input{tables/v1_ablations}
+\input{tables/v3_mc_samples}
