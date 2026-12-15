@@ -19,7 +19,15 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-DEFAULT_DATA_DIR = Path("/Users/tianzhihou/Projects/University/bird-dog-reptile-novel/data")
+def _default_data_dir() -> Path:
+    """``<repo root>/data`` when run from a checkout, else ``./data``."""
+    for parent in Path(__file__).resolve().parents:
+        if (parent / "pyproject.toml").is_file():
+            return parent / "data"
+    return Path("data")
+
+
+DEFAULT_DATA_DIR = _default_data_dir()
 IMAGE_SIZE = 64
 N_TRAIN = 6288
 N_TEST = 11180
