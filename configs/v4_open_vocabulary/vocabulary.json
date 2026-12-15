@@ -1,0 +1,35 @@
+{
+  "novel_superclass": [
+    "cat", "horse", "cow", "sheep", "pig", "goat", "deer", "bear",
+    "fox", "wolf", "lion", "tiger", "leopard", "elephant", "monkey",
+    "rabbit", "hamster", "mouse", "squirrel", "bat", "fish", "shark",
+    "whale", "dolphin", "seal", "insect", "butterfly", "spider", "crab",
+    "car", "truck", "airplane", "boat", "chair", "table", "bottle",
+    "clock", "musical instrument", "building", "flower", "fruit", "mushroom"
+  ],
+  "novel_subclass": {
+    "bird": [
+      "sparrow", "crow", "raven", "falcon", "hawk", "parrot", "macaw",
+      "flamingo", "swan", "goose", "duck", "turkey", "pigeon",
+      "woodpecker", "hummingbird", "canary", "stork", "heron", "kiwi",
+      "emu", "cassowary", "kestrel", "condor", "loon"
+    ],
+    "dog": [
+      "golden retriever", "Labrador retriever", "German shepherd",
+      "border collie", "poodle", "bulldog", "pug", "Rottweiler",
+      "Doberman pinscher", "Siberian husky", "Alaskan malamute", "Great Dane",
+      "boxer", "corgi", "dalmatian", "Saint Bernard", "chow chow", "samoyed",
+      "pomeranian", "greyhound", "whippet", "mastiff", "Newfoundland dog",
+      "Bernese mountain dog"
+    ],
+    "reptile": [
+      "king cobra", "ball python", "Burmese python", "boa constrictor",
+      "diamondback rattlesnake", "coral snake", "garter snake", "Greek tortoise",
+      "Galapagos tortoise", "red-eared slider", "snapping turtle",
+      "veiled chameleon", "panther chameleon", "crested gecko", "leopard gecko",
+      "blue-tongued skink", "bearded dragon", "thorny devil", "green basilisk",
+      "spectacled caiman", "gharial", "poison dart frog", "cane toad",
+      "tiger salamander"
+    ]
+  }
+}

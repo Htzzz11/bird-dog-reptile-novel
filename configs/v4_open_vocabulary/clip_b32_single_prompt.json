@@ -1,0 +1,14 @@
+{
+  "model": "v4_clip_b32_single_prompt",
+  "backbone": "clip_b32",
+  "vocabulary": "configs/v4_open_vocabulary/vocabulary.json",
+  "prompt_templates": [
+    "a photo of a {}."
+  ],
+  "seed": 4776,
+  "batch_size": 64,
+  "text_batch_size": 256,
+  "alias_limit": 1,
+  "num_workers": 0,
+  "logit_scale": null
+}
