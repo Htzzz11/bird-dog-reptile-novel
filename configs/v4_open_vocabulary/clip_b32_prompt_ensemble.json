@@ -1,0 +1,18 @@
+{
+  "model": "v4_clip_b32_prompt_ensemble",
+  "backbone": "clip_b32",
+  "vocabulary": "configs/v4_open_vocabulary/vocabulary.json",
+  "prompt_templates": [
+    "a photo of a {}.",
+    "a cropped photo of a {}.",
+    "a close-up photo of a {}.",
+    "a low-resolution photo of a {}.",
+    "a photo of the {}."
+  ],
+  "seed": 4776,
+  "batch_size": 64,
+  "text_batch_size": 256,
+  "alias_limit": 3,
+  "num_workers": 0,
+  "logit_scale": null
+}

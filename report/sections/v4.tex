@@ -1,0 +1,36 @@
+% V4 method and experiment structure (owner: Joseph Zou).
+% Numeric claims are added only after shared-scorer CSVs generate tables/v4_main.tex.
+
+\subsection{V4: open-vocabulary prompt margins}
+\label{sec:v4}
+
+\paragraph{Motivation and method.}
+Feature-space distance can flag images far from the training set, but it cannot state which unseen
+concept explains the image. V4 instead compares CLIP image embeddings with two fixed text banks:
+the known labels available in a fold and an external vocabulary of other animals, objects, and
+unseen bird, dog, and reptile names. For text bank $A$, define prompt evidence as
+$E_A(x)=\log |A|^{-1}\sum_{a\in A}\exp(s(x,a))$, where $s$ is the scaled cosine similarity
+between CLIP image and prompt embeddings. We use
+\begin{align}
+S_{\mathrm{super}}(x) &= E_{\mathrm{other}}(x)-E_{\mathrm{bird,dog,reptile}}(x),\\
+S_{\mathrm{sub},k}(x) &= E_{\mathrm{unseen},k}(x)-E_{\mathrm{known},k}(x)
+\end{align}
+as raw novelty scores, with higher values meaning more novel. A max-evidence margin and zero-shot
+maximum-softmax score provide controlled ablations. The shared leave-one-fold-out procedure fits
+all score calibration, so validation and test images are never used to estimate V4 parameters.
+
+\paragraph{Prompt and backbone ablations.}
+We compare a single prompt against a five-template ensemble for CLIP ViT-B/32, then repeat the
+ensemble with ViT-L/14. Comma-separated aliases in the official mappings are embedded separately
+and averaged. The external vocabulary is fixed before evaluation, shared by all six folds, and uses
+no extra images. Table~\ref{tab:v4-main} is generated directly from the shared scorer's CSV files
+and compares these ablations with the strongest V2 feature-space method.
+
+\paragraph{Limitations.}
+Prompt margins depend on vocabulary coverage and CLIP's pretraining biases. A genuinely novel image
+may resemble none of the candidate words, while a known low-resolution image may match a broad
+distractor such as ``animal.'' Candidate-set size also changes raw evidence; log-mean-exp averaging
+reduces but does not remove this sensitivity. The fixed vocabulary tests one motivated design rather
+than an exhaustive search, and hidden test labels do not permit a test-set performance claim.
+
+\IfFileExists{tables/v4_main.tex}{\input{tables/v4_main}}{}
