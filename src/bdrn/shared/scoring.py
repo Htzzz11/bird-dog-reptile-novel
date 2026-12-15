@@ -61,8 +61,9 @@ def _row(scenario: str, mean: dict, std: dict | None = None, ece: tuple | None =
     return row
 
 
-def score_config(folds: list[FoldOutput], config: CalConfig, s2s, n_draws=mm.N_DRAWS, seed=0) -> list[dict]:
-    leaves = lofo_leaves(folds, config, s2s)
+def score_fold_leaves(folds: list[FoldOutput], leaves: dict, s2s, n_draws=mm.N_DRAWS, seed=0) -> list[dict]:
+    """Rows for the three scenarios from leaves {fold: P (N, 91)} of each fold's val set. Only the
+    folds' labels (``fold``, ``sub``, ``y_super``, ``y_sub``, ``y_leaf``) are used."""
     per_fold, base, draws, eces = [], [], [], []
     for f in folds:
         P = leaves[f.fold]
@@ -86,14 +87,18 @@ def score_config(folds: list[FoldOutput], config: CalConfig, s2s, n_draws=mm.N_D
     all_draws = {m: np.concatenate([d[m] for d in draws]) for m in mm.METRICS}
     dir_mean = {m: float(np.nanmean(v)) for m, v in all_draws.items()}
     dir_std = {m: float(np.nanstd(v)) for m, v in all_draws.items()}
+    return [
+        _row("val", mm.aggregate(pooled), ece=ece_val),
+        _row("baseline_mix", base_mean, base_std, ece_base),
+        _row("dirichlet", dir_mean, dir_std),
+    ]
 
+
+def score_config(folds: list[FoldOutput], config: CalConfig, s2s, n_draws=mm.N_DRAWS, seed=0) -> list[dict]:
+    leaves = lofo_leaves(folds, config, s2s)
     head = {"super_score": config.super_score, "sub_score": config.sub_score,
             "temperature": config.temperature, "n_folds": len(folds), **aurocs(folds, config)}
-    return [
-        {**head, **_row("val", mm.aggregate(pooled), ece=ece_val)},
-        {**head, **_row("baseline_mix", base_mean, base_std, ece_base)},
-        {**head, **_row("dirichlet", dir_mean, dir_std)},
-    ]
+    return [{**head, **row} for row in score_fold_leaves(folds, leaves, s2s, n_draws, seed)]
 
 
 def configs_for(folds, pairs=None, temperature="off") -> list[CalConfig]:

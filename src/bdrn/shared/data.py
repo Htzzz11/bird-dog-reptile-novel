@@ -69,6 +69,14 @@ def _npz(name: str) -> str:
     return str(p)
 
 
+def all_images(name: str) -> tuple[np.ndarray, np.ndarray]:
+    """(image names, images (N, 64, 64, 3) uint8) of the whole ``train`` or ``test`` file, in file order."""
+    if name not in ("train", "test"):
+        raise ValueError(f"name must be 'train' or 'test', got {name!r}")
+    path = _npz(name)
+    return _labels(path)["image"], _images(path)
+
+
 def clear_cache() -> None:
     _labels.cache_clear()
     _images.cache_clear()
@@ -220,6 +228,6 @@ def targets(info: FoldInfo, sup: np.ndarray, sub: np.ndarray) -> tuple[np.ndarra
 
 __all__ = [
     "N_SUPER", "N_SUB", "NOVEL_SUPER", "NOVEL_SUB", "N_LEAF", "NOVEL_SUPER_LEAF", "FOLDS", "SPLITS",
-    "repo_root", "data_dir", "clear_cache", "class_names", "sub_to_super",
+    "repo_root", "data_dir", "all_images", "clear_cache", "class_names", "sub_to_super",
     "FoldInfo", "fold_info", "Split", "split_names", "load_split", "targets", "load_folds", "sort_names",
 ]

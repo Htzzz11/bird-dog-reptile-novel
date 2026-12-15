@@ -34,7 +34,7 @@ from bdrn.shared.data import N_LEAF, N_SUB, N_SUPER, NOVEL_SUB, NOVEL_SUPER, Fol
 from bdrn.shared.leaf import compose
 from bdrn.shared.outputs import NOV_SUB, NOV_SUPER, FoldOutput
 
-PLATT_C = 1e4  # nearly unregularised on standardised scores
+PLATT_C = 100.0  # same as bdrn.v1_supervised.evaluate, so the pooled val numbers match V1/V3
 T_BOUNDS = (0.01, 100.0)
 
 
@@ -60,7 +60,7 @@ class Platt:
             return cls(const=0.5)
         if y.min() == y.max():
             return cls(const=float(y[0]))
-        mu, sd = float(x.mean()), float(x.std()) + 1e-12
+        mu, sd = float(x.mean()), float(x.std()) + 1e-9
         lr = LogisticRegression(C=PLATT_C).fit(((x - mu) / sd)[:, None], y, sample_weight=sample_weight)
         return cls(a=float(lr.coef_[0, 0]), b=float(lr.intercept_[0]), mu=mu, sd=sd)
 
