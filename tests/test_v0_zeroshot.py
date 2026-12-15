@@ -8,31 +8,6 @@ from bdrn.shared.scoring import score_run
 from bdrn.v0_baseline import features as fe
 from bdrn.v0_baseline import zeroshot as zs
 
-D = 32
-
-
-def _norm(x):
-    return (x / np.linalg.norm(x, axis=1, keepdims=True)).astype(np.float32)
-
-
-@pytest.fixture
-def fake_cache(synthetic, tmp_path, monkeypatch):
-    """Feature cache without CLIP: each image lies near the prompt of its true subclass."""
-    monkeypatch.setenv("BDRN_CACHE", str(tmp_path / "cache"))
-    fe.cache_dir().mkdir()
-    rng = np.random.default_rng(0)
-    meta = dict(model=fe.MODEL, pretrained=fe.PRETRAINED, open_clip="fake", logit_scale=100.0)
-    text = {}
-    for t in fe.TEMPLATES:
-        text[f"sub__{t}"] = _norm(rng.normal(size=(87, D)))
-        text[f"super__{t}"] = _norm(rng.normal(size=(3, D)))
-    np.savez(fe.cache_path("text"), **text, **meta)
-    T = _norm(np.mean([text[f"sub__{t}"] for t in fe.TEMPLATES], axis=0))
-    feat = _norm(T[synthetic["sub"]] + 0.3 * rng.normal(size=(len(synthetic["sub"]), D)))
-    np.savez(fe.cache_path("train"), image=synthetic["names"], feat=feat, **meta)
-    np.savez(fe.cache_path("test"), image=synthetic["names"][:10], feat=feat[:10], **meta)
-    return synthetic
-
 
 def test_predict_consistent(fake_cache):
     s2s = dm.sub_to_super()

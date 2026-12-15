@@ -31,13 +31,13 @@ import json
 from pathlib import Path
 
 import numpy as np
-from scipy.special import logsumexp, softmax
 
 from bdrn.shared import data as dm
 from bdrn.shared import outputs as om
 from bdrn.v0_baseline import features as fe
+from bdrn.v0_baseline.heads import build_arrays
 
-SCORES = ("msp", "entropy", "maxcos", "energy")
+SCORES = ("msp", "entropy", "energy", "maxcos")
 OWNER = "Tianzhi Hou"
 
 
@@ -52,41 +52,10 @@ def text_embeddings(template: str) -> tuple[np.ndarray, float]:
     return T / np.linalg.norm(T, axis=1, keepdims=True), scale
 
 
-def _entropy(p: np.ndarray) -> np.ndarray:
-    return -(p * np.log(np.clip(p, 1e-12, None))).sum(1)
-
-
 def predict(X: np.ndarray, T: np.ndarray, scale: float, info: dm.FoldInfo, s2s: np.ndarray) -> dict:
     """All output arrays (except ``image``) for features X (N, D) under fold ``info``."""
-    n = len(X)
-    known = info.sub_mask
     cos = X.astype(np.float64) @ T.T.astype(np.float64)  # (N, 87)
-    logit_sub = np.zeros((n, dm.N_SUB))
-    logit_sub[:, known] = scale * cos[:, known]
-    p_sub = np.zeros((n, dm.N_SUB))
-    p_sub[:, known] = softmax(logit_sub[:, known], axis=1)
-
-    p_super = np.zeros((n, dm.N_SUPER))
-    logit_super = np.zeros((n, dm.N_SUPER))
-    nov_sub = {s: np.zeros((n, dm.N_SUPER)) for s in SCORES}
-    for k in info.known_supers:
-        cols = np.flatnonzero(known & (s2s == k))
-        p_super[:, k] = p_sub[:, cols].sum(1)
-        logit_super[:, k] = logsumexp(logit_sub[:, cols], axis=1)
-        cond = softmax(logit_sub[:, cols], axis=1)
-        nov_sub["msp"][:, k] = -cond.max(1)
-        nov_sub["entropy"][:, k] = _entropy(cond)
-        nov_sub["maxcos"][:, k] = -cos[:, cols].max(1)
-        nov_sub["energy"][:, k] = -logit_super[:, k]
-
-    out = dict(p_super=p_super, p_sub=p_sub, logit_super=logit_super, logit_sub=logit_sub)
-    sup_known = p_super[:, info.super_mask]
-    out["nov_super__msp"] = -sup_known.max(1)
-    out["nov_super__entropy"] = _entropy(sup_known)
-    out["nov_super__maxcos"] = -cos[:, known].max(1)
-    out["nov_super__energy"] = -logsumexp(logit_sub[:, known], axis=1)
-    out.update({f"nov_sub__{s}": v for s, v in nov_sub.items()})
-    return out
+    return build_arrays(scale * cos, info, s2s, sims={"maxcos": cos})
 
 
 def run(template: str = "photo", folds=dm.FOLDS, test: bool = True, root: Path | None = None,
