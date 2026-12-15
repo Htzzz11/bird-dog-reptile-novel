@@ -1,0 +1,32 @@
+{
+  "file": "clip_b32_linear__2026-12-15_5292b00__maxcos-energy-T.csv",
+  "model": "clip_b32_linear",
+  "run": "2026-12-15_5292b00",
+  "config": {
+    "super_score": "maxcos",
+    "sub_score": "energy",
+    "temperature": true,
+    "calibrated_on_folds": "all fold files in the run"
+  },
+  "made_with_commit": "8d1b2c9",
+  "made_with_dirty_tree": false,
+  "created": "2026-12-15T14:07:07",
+  "predicted_mix": {
+    "rows": 11180,
+    "novel_super": 0.2097,
+    "novel_sub_known_super": 0.4157,
+    "seen": 0.3747,
+    "per_superclass": {
+      "0": 3355,
+      "1": 2831,
+      "2": 2650,
+      "3": 2344
+    }
+  },
+  "leaderboard": {
+    "submitted": null,
+    "team": null,
+    "model_name": null,
+    "scores": null
+  }
+}
