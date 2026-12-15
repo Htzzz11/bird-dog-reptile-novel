@@ -1,0 +1,14 @@
+{
+  "backbone": "clip_l14",
+  "adaptation": "partial",
+  "seed": 4776,
+  "batch_size": 16,
+  "classifier_c": 1.0,
+  "knn_k": 10,
+  "covariance_floor": 0.0001,
+  "epochs": 5,
+  "learning_rate": 0.000005,
+  "weight_decay": 0.0001,
+  "unfreeze_blocks": 1,
+  "num_workers": 0
+}
