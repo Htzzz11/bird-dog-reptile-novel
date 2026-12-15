@@ -8,7 +8,8 @@
     y_super, y_sub, y_leaf = targets(info, va.super, va.sub)
     te = load_split("full", "test")      # super/sub are None
 
-Data dir: ``$BDRN_DATA`` if set, else ``<repo>/data/prepared``. Folds: ``<repo>/splits/folds.json``.
+Data dir: ``$BDRN_DATA`` if set, else ``<repo>/data/prepared``. Folds: ``$BDRN_FOLDS`` if set, else
+``<repo>/splits/folds.json``.
 Arrays are loaded once per process and cached.
 """
 
@@ -127,6 +128,8 @@ def _folds(path: str | None) -> dict:
 
 
 def fold_info(fold: int | str, folds_path: Path | str | None = None) -> FoldInfo:
+    """Folds file: ``folds_path``, else ``$BDRN_FOLDS``, else ``<repo>/splits/folds.json``."""
+    folds_path = folds_path or os.environ.get("BDRN_FOLDS")
     obj = _folds(str(folds_path) if folds_path else None)
     if fold == "full":
         e = obj["full"]

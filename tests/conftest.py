@@ -28,6 +28,45 @@ def synthetic(tmp_path, monkeypatch):
     folds_path.write_text(json.dumps(fm.make_folds(names, sup, sub, seed=1)))
 
     monkeypatch.setenv("BDRN_DATA", str(tmp_path))
+    monkeypatch.setenv("BDRN_FOLDS", str(folds_path))
     dm.clear_cache()
     yield dict(names=names, sup=sup, sub=sub, s2s=s2s, images=images, folds_path=folds_path)
     dm.clear_cache()
+
+
+def make_model_run(run_dir, folds_path, seed=0, signal=2.0, folds=range(6), test=True):
+    """Write a fake but informative run: the true known subclass gets a logit bonus, ``good``
+    novelty scores are shifted by ``signal`` for novel images, ``noise`` scores are pure noise."""
+    from bdrn.shared import outputs as om
+
+    rng = np.random.default_rng(seed)
+    lab = np.load(dm.data_dir() / "train.npz")
+    row = {n: i for i, n in enumerate(lab["image"].tolist())}
+    for f in list(folds) + (["full"] if test else []):
+        info = dm.fold_info(f, folds_path)
+        split = "test" if f == "full" else "val"
+        names = dm.split_names(f, split, folds_path)
+        n = len(names)
+        if f == "full":  # test images: pretend they are training images 0..n-1 with no novelty
+            idx = np.arange(n) % len(lab["image"])
+        else:
+            idx = np.array([row[x] for x in names])
+        sup, sub = lab["super"][idx], lab["sub"][idx]
+        y_super, y_sub, _ = dm.targets(info, sup, sub)
+        logit_sub = rng.normal(size=(n, 87)).astype(np.float32)
+        seen = y_sub != 87
+        logit_sub[np.flatnonzero(seen), sub[seen]] += 4
+        logit_sub[:, ~info.sub_mask] = 0
+        p_sub = np.exp(logit_sub) * info.sub_mask
+        p_sub /= p_sub.sum(1, keepdims=True)
+        p_super = p_sub @ np.eye(3)[dm.sub_to_super()]
+        logit_super = np.log(np.maximum(p_super, 1e-12)).astype(np.float32)
+        logit_super[:, ~info.super_mask] = 0
+        nov_super = rng.normal(size=n) + signal * (y_super == 3)
+        nov_sub = (rng.normal(size=(n, 3)) + signal * (y_sub == 87)[:, None]) * info.super_mask
+        om.write_output(run_dir / om.output_filename(f), names, p_super, p_sub, logit_super, logit_sub,
+                        nov_super__good=nov_super, nov_super__noise=rng.normal(size=n),
+                        nov_sub__good=nov_sub, nov_sub__noise=rng.normal(size=(n, 3)) * info.super_mask)
+    om.write_meta(run_dir, model=run_dir.parent.name, owner="test", backbone="none", hyperparameters={},
+                  seed=seed, folds=list(folds), novelty_scores=["good", "noise"], note="synthetic")
+    return run_dir

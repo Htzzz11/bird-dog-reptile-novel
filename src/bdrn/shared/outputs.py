@@ -26,11 +26,13 @@ import os
 import re
 import subprocess
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 
-from bdrn.shared.data import FOLDS, N_SUB, N_SUPER, fold_info, repo_root, split_names
+from bdrn.shared.data import (FOLDS, N_SUB, N_SUPER, FoldInfo, fold_info, load_split, repo_root,
+                              split_names, targets)
 
 ROW_TOL = 1e-4
 ZERO_TOL = 1e-8
@@ -147,6 +149,52 @@ def _json_default(o):
 def load_output(path) -> dict[str, np.ndarray]:
     with np.load(path) as z:
         return {k: z[k] for k in z.files}
+
+
+@dataclass
+class FoldOutput:
+    """One fold's val output file together with its true labels and evaluation targets."""
+
+    fold: int
+    info: FoldInfo
+    out: dict[str, np.ndarray]
+    sup: np.ndarray  # true training labels
+    sub: np.ndarray
+    y_super: np.ndarray  # targets: 3 = novel superclass
+    y_sub: np.ndarray  # 87 = novel subclass
+    y_leaf: np.ndarray  # 0-86, 87+k, 90
+
+    def __len__(self) -> int:
+        return len(self.sup)
+
+
+def load_run(run_dir, folds=None, folds_path=None, check_order=True) -> tuple[list[FoldOutput], dict | None]:
+    """Load a run's fold val files (all present, or the given folds) with labels, and its
+    ``full_test.npz`` if present. Rows are matched to labels by image name."""
+    run_dir = Path(run_dir)
+    wanted = FOLDS if folds is None else tuple(folds)
+    fold_outputs = []
+    for f in wanted:
+        path = run_dir / output_filename(f)
+        if not path.is_file():
+            if folds is not None:
+                raise FileNotFoundError(path)
+            continue
+        out = load_output(path)
+        info = fold_info(f, folds_path)
+        names = out["image"].astype(str)
+        if check_order and not np.array_equal(names, split_names(f, "val", folds_path)):
+            raise OutputError(f"{path}: image order differs from the fold's val list")
+        lab = load_split(f, "val", with_images=False, folds_path=folds_path)
+        row = {n: i for i, n in enumerate(lab.image.tolist())}
+        idx = np.array([row[n] for n in names])
+        sup, sub = lab.super[idx], lab.sub[idx]
+        fold_outputs.append(FoldOutput(f, info, out, sup, sub, *targets(info, sup, sub)))
+    if not fold_outputs:
+        raise FileNotFoundError(f"{run_dir}: no fold<k>_val.npz files")
+    test_path = run_dir / "full_test.npz"
+    test = load_output(test_path) if test_path.is_file() else None
+    return fold_outputs, test
 
 
 def novelty_names(out: dict) -> tuple[list[str], list[str]]:
