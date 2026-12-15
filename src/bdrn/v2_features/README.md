@@ -20,12 +20,29 @@
 
 ## Status
 
-- [ ] CLIP ViT-B/32 embeddings
-- [ ] Mahalanobis novelty
-- [ ] k-NN novelty
-- [ ] CLIP ViT-L/14
-- [ ] DINOv2
-- [ ] Partial fine-tuning
-- [ ] Standard output files
+- [x] CLIP ViT-B/32 embedding pipeline
+- [x] Mahalanobis novelty implementation
+- [x] k-NN novelty implementation
+- [x] CLIP ViT-L/14 embedding pipeline
+- [x] DINOv2 embedding pipeline
+- [x] Partial fine-tuning pipeline
+- [x] Standard output validation and writing
 - [ ] Fold results
 - [ ] Locked report row and ablation table
+
+## Code map
+
+| File | Purpose |
+|---|---|
+| `config.py` | Validated experiment settings |
+| `data.py` | Prepared NPZ and shared-fold loading |
+| `backbones.py` | CLIP and DINOv2 loading |
+| `features.py` | Batched feature extraction and caching |
+| `classifiers.py` | Frozen linear probes and partial fine-tuning |
+| `novelty.py` | Mahalanobis and k-NN novelty scores |
+| `output.py` | Standard output validation and writing |
+| `run.py` | One configuration on one fold or the full split |
+| `run_all.py` | The complete configuration matrix |
+
+The implementation is complete, but the experiment boxes remain open until verified runs produce
+saved outputs and report metrics.

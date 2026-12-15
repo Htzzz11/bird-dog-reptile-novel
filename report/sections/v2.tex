@@ -1,0 +1,49 @@
+% V2 methods and experiments (owner: Joseph Zou).
+% Values are generated from the shared scorer by bdrn.v2_features.report_tables.
+\input{tables/v2_numbers}
+
+\subsection{V2: pretrained representations and feature-space novelty}
+\label{sec:v2}
+
+\paragraph{Representations.}
+We compare OpenAI CLIP ViT-B/32 and ViT-L/14 with DINOv2 ViT-S/14. Each image is resized and
+normalised by its backbone's prescribed transform, then mapped to an $\ell_2$-normalised feature
+vector. In the frozen condition, multinomial logistic regressions predict the known superclasses
+and subclasses. In the partially fine-tuned condition, we update only the final transformer block
+and the two classification heads for five epochs using the sum of superclass and subclass
+cross-entropies. All fitted quantities use only the training portion of each open-set fold.
+
+\paragraph{Feature-space novelty.}
+For Mahalanobis novelty, we estimate one mean per known class and a shared Ledoit--Wolf covariance
+from within-subclass residuals. The superclass score is the minimum distance to a known
+superclass mean; the subclass score is the minimum distance to a known subclass mean conditioned
+on the candidate superclass. The 10-nearest-neighbour alternative is the mean distance to the ten
+closest training features, using either the full bank or the bank belonging to one superclass.
+Higher scores always mean more novel. The shared leave-one-fold-out Platt calibration maps these
+raw scores to novel-superclass and novel-subclass probabilities, and temperature scaling calibrates
+the closed-set logits before composing the 91-leaf distribution.
+
+\paragraph{Results.}
+Table~\ref{tab:v2-main} reports the mean under the shared Dirichlet label-shift evaluation. Frozen
+DINOv2 gives the best combined cross-entropy: \VTwoDinoSuperCE{} at the superclass level and
+\VTwoDinoSubCE{} at the subclass level, with \VTwoDinoSuperAcc\% and \VTwoDinoSubAcc\% accuracy.
+Its novelty AUROCs are \VTwoDinoAurocSuper{} and \VTwoDinoAurocSub{}. The larger CLIP L/14 improves
+over B/32, but both remain behind DINOv2 when frozen.
+
+Partial fine-tuning creates a consistent trade-off for CLIP: it makes novel subclasses much easier
+to separate while reducing novel-superclass separation. CLIP L/14 partial reaches subclass AUROC
+\VTwoLPartialAurocSub{} and subclass accuracy \VTwoLPartialSubAcc\%, but its superclass AUROC falls
+to \VTwoLPartialAurocSuper{}. Its subclass cross-entropy is \VTwoLPartialSubCE{}, yet frozen
+DINOv2 remains better overall because it retains near-perfect whole-superclass novelty. Partial
+fine-tuning DINOv2 does not help: its trained subclass head is substantially worse than the frozen
+linear probe, although the feature-space novelty scores remain strong.
+
+\paragraph{Selection and limitations.}
+We select frozen DINOv2-S/14 with temperature-scaled 10-NN scores at both levels for the final V2
+test output. The score pair is selected on the same six folds used for reporting, so the comparison
+is optimistic; leave-one-fold-out calibration prevents calibration leakage but not model-selection
+bias. Partial runs use a single seed, and the hidden test labels are unavailable, so no test metric
+is claimed. The final output contains predictions for all 11,180 test images and is passed to the
+shared prior-correction and submission stages.
+
+\input{tables/v2_main}
