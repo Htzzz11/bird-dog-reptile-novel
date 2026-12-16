@@ -23,7 +23,7 @@ def test_make_writes_checked_file(synthetic, run, tmp_path):
     assert df.image.tolist() == [f"{i}.jpg" for i in range(10)]  # sorted by image number
     rec = json.loads(path.with_suffix(".json").read_text())
     assert rec["config"] == {"super_score": "good", "sub_score": "good", "temperature": True,
-                             "calibrated_on_folds": "all fold files in the run"}
+                             "calibrated_on_folds": "all fold files in the run", "prior_correction": None}
     assert rec["predicted_mix"]["rows"] == 10 and rec["leaderboard"]["submitted"] is None
 
     with pytest.raises(sb.SubmissionError, match="exists"):
@@ -67,3 +67,27 @@ def test_check_catches_problems(synthetic):
     assert any("outside" in e for e in sb.check(rng, n_expected=10))
     floats = _good().astype({"subclass_index": float})
     assert any("integers" in e for e in sb.check(floats, n_expected=10))
+
+
+def test_prior_option(synthetic, run, tmp_path):
+    from bdrn.v5_prior_correction import correction as pc
+
+    out = tmp_path / "subs"
+    a = sb.make(run, "good", "good", out_dir=out, n_expected=10)
+    c = sb.make(run, "good", "good", out_dir=out, n_expected=10, prior="baseline")
+    x = sb.make(run, "good", "good", out_dir=out, n_expected=10, prior=([0.6, 0.3, 0.1], 0.5))
+    assert c.name.endswith("__priorC.csv") and x.name.endswith("__prior-0.6-0.3-0.1-a0.5.csv")
+    rec = json.loads(c.with_suffix(".json").read_text())
+    assert rec["config"]["prior_correction"]["pi_t"] == list(pc.BASELINE.pi_t)
+    assert sb.check(pd.read_csv(c), n_expected=10) == []
+
+    # the correction is applied to the leaves before decoding
+    _, Pa = sb.build(run, "good", "good")
+    _, Pc = sb.build(run, "good", "good", prior="baseline")
+    folds, _ = sb.load_run(run)
+    np.testing.assert_allclose(Pc, pc.BASELINE.apply(Pa, pc.group_masses(folds)))
+    assert a != c
+
+    with pytest.raises(sb.SubmissionError, match="target mix"):
+        sb.resolve_prior(([0.5, 0.5, 0.5], 1.0))
+    assert sb.resolve_prior("none") is None and sb.resolve_prior(None) is None

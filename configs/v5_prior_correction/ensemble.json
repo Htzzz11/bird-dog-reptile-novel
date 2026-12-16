@@ -1,0 +1,9 @@
+{
+  "note": "V5 ensemble members: locked runs with all 6 fold val files and full_test.npz, each with its best calibration config by mean Dirichlet CE (results/tables/scores). Paths are relative to the repo; runs live on the shared Drive under bdrn/outputs/.",
+  "members": [
+    {"run": "outputs/resnet50_ft_ens5/2026-12-14_kien", "super_score": "avg_sub_entropy", "sub_score": "avg_energy", "temperature": false},
+    {"run": "outputs/v2_dinov2_small_frozen/2026-12-11_382fed2", "super_score": "knn10", "sub_score": "knn10", "temperature": true},
+    {"run": "outputs/v4_clip_l14_prompt_ensemble/2026-12-15_a560eb0-2", "super_score": "zeroshot_msp", "sub_score": "prompt_max_margin", "temperature": true},
+    {"run": "outputs/clip_b32_linear/2026-12-15_5292b00", "super_score": "maxcos", "sub_score": "energy", "temperature": true}
+  ]
+}
