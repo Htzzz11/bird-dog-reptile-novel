@@ -123,6 +123,12 @@ np.savez_compressed(path, image=image, p_super=p_super, p_sub=p_sub,
 5. **Submissions** are made only by the scoring script, from output files, so every leaderboard
    number traces back to a run folder.
 
-## 7. Open points
+## 7. Leaderboard
 
-- Leaderboard access and submission limits (details to come).
+- Site: https://nndl-leaderboard-2027.web.app (sign in with a Columbia or Barnard Google account).
+- File: CSV with exactly the columns `image,superclass_index,subclass_index`, one row per test image
+  (11,180 rows); superclass 3 = novel, subclass 87 = novel. Hard labels only, no probabilities.
+  Ignore `data/example_test_predictions.csv` (older competition: 12,377 rows, another novel index).
+- 5 graded submissions per team in total (format rejections don't count); use the same team name
+  every time.
+- Make the file with `scripts/make_submission.py` (`bdrn.shared.submission`), which checks it.
