@@ -1,0 +1,75 @@
+{
+  "file": "ensemble__2026-12-16_eed9d76__priorC.csv",
+  "model": "ensemble",
+  "run": "2026-12-16_eed9d76",
+  "config": {
+    "members": [
+      {
+        "run": "outputs/resnet50_ft_ens5/2026-12-14_kien",
+        "super_score": "avg_sub_entropy",
+        "sub_score": "avg_energy",
+        "temperature": false
+      },
+      {
+        "run": "outputs/v2_dinov2_small_frozen/2026-12-11_382fed2",
+        "super_score": "knn10",
+        "sub_score": "knn10",
+        "temperature": true
+      },
+      {
+        "run": "outputs/v4_clip_l14_prompt_ensemble/2026-12-15_a560eb0-2",
+        "super_score": "zeroshot_msp",
+        "sub_score": "prompt_max_margin",
+        "temperature": true
+      },
+      {
+        "run": "outputs/clip_b32_linear/2026-12-15_5292b00",
+        "super_score": "maxcos",
+        "sub_score": "energy",
+        "temperature": true
+      }
+    ],
+    "weights": {
+      "resnet50_ft_ens5/2026-12-14_kien": 0.0071,
+      "v2_dinov2_small_frozen/2026-12-11_382fed2": 0.7432,
+      "v4_clip_l14_prompt_ensemble/2026-12-15_a560eb0-2": 0.0091,
+      "clip_b32_linear/2026-12-15_5292b00": 0.2405
+    },
+    "objective": "dirichlet",
+    "prior_correction": {
+      "name": "C_baseline_mix",
+      "pi_t": [
+        0.21,
+        0.51,
+        0.28
+      ],
+      "alpha": 1.0,
+      "groups": [
+        "seen",
+        "novel_sub",
+        "novel_super"
+      ]
+    }
+  },
+  "made_with_commit": "eed9d76",
+  "made_with_dirty_tree": false,
+  "created": "2026-12-16T00:08:14",
+  "predicted_mix": {
+    "rows": 11180,
+    "novel_super": 0.228,
+    "novel_sub_known_super": 0.5671,
+    "seen": 0.2049,
+    "per_superclass": {
+      "0": 3251,
+      "1": 2990,
+      "2": 2390,
+      "3": 2549
+    }
+  },
+  "leaderboard": {
+    "submitted": null,
+    "team": null,
+    "model_name": null,
+    "scores": null
+  }
+}
