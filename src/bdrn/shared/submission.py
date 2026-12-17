@@ -6,6 +6,10 @@ The leaderboard (https://nndl-leaderboard-2027.web.app) takes hard labels only: 
 columns ``image,superclass_index,subclass_index`` and one row per test image (11,180). Superclass
 3 = novel, subclass 87 = novel. Each team has 5 graded submissions in total.
 
+Optional V5 prior correction (``--prior``): ``none`` (option A), ``baseline`` (option C, the
+baseline-implied 21/51/28 mix) or a custom target mix with ``--alpha``; see
+``bdrn.v5_prior_correction.correction``.
+
 Steps: load the run's fold val files and ``full_test.npz``; fit the calibration (Platt scaling of the
 chosen novelty scores, optional temperature) on **all** fold val files, as for every test output;
 build the test leaves and decode them top-down, so a novel superclass always comes with subclass
@@ -47,9 +51,27 @@ def _image_key(name: str):
     return (0, int(m.group(1)), "") if m else (1, 0, name)
 
 
+def resolve_prior(prior):
+    """None / "none" -> no correction; "baseline" -> V5 option C (21/51/28, alpha 1); or a
+    (pi_t (seen, novel sub, novel super), alpha) pair. Returns a ``Prior`` or None."""
+    from bdrn.v5_prior_correction.correction import BASELINE, Prior
+
+    if prior is None or prior == "none":
+        return None
+    if prior == "baseline":
+        return BASELINE
+    if isinstance(prior, Prior):
+        return prior
+    pi_t, alpha = prior
+    if len(pi_t) != 3 or abs(sum(pi_t) - 1) > 1e-6 or min(pi_t) < 0:
+        raise SubmissionError(f"target mix must be 3 non-negative masses summing to 1, got {pi_t}")
+    return Prior(tuple(float(x) for x in pi_t), float(alpha), "custom")
+
+
 def build(run_dir, super_score: str, sub_score: str, temperature: bool = False,
-          folds=None) -> tuple[pd.DataFrame, np.ndarray]:
-    """(submission table sorted by image number, test leaves P (N, 91))."""
+          folds=None, prior=None) -> tuple[pd.DataFrame, np.ndarray]:
+    """(submission table sorted by image number, test leaves P (N, 91)). ``prior``: see
+    ``resolve_prior``; applied per image with pi_v = the group mix of all fold val images."""
     fold_outputs, test_out = load_run(run_dir, folds)
     if test_out is None:
         raise SubmissionError(f"{run_dir}: no full_test.npz")
@@ -62,10 +84,22 @@ def build(run_dir, super_score: str, sub_score: str, temperature: bool = False,
         raise SubmissionError(f"{run_dir}/full_test.npz: image order differs from test.npz")
     P, _ = full_test_leaves(fold_outputs, test_out, CalConfig(super_score, sub_score, temperature), s2s,
                             dm.fold_info("full"))
+    pr = resolve_prior(prior)
+    if pr is not None:
+        from bdrn.v5_prior_correction.correction import group_masses
+
+        P = pr.apply(P, group_masses(fold_outputs))
+    return table_from_leaves(P, names, s2s), P
+
+
+def table_from_leaves(P: np.ndarray, names, s2s=None) -> pd.DataFrame:
+    """Top-down decoded submission table from test leaves P (N, 91), sorted by image number."""
+    s2s = dm.sub_to_super() if s2s is None else s2s
     sup_hat, sub_hat = decode(P, s2s)
-    df = pd.DataFrame({"image": names, "superclass_index": sup_hat, "subclass_index": sub_hat})
+    df = pd.DataFrame({"image": np.asarray(names, dtype=str), "superclass_index": sup_hat,
+                       "subclass_index": sub_hat})
     order = sorted(range(len(df)), key=lambda i: _image_key(df.image[i]))
-    return df.iloc[order].reset_index(drop=True), P
+    return df.iloc[order].reset_index(drop=True)
 
 
 def check(df: pd.DataFrame, test_names=None, s2s=None, n_expected: int | None = N_TEST) -> list[str]:
@@ -131,26 +165,36 @@ def write(df: pd.DataFrame, record: dict, name: str, out_dir: Path | None = None
 
 
 def make(run_dir, super_score: str, sub_score: str, temperature: bool = False, out_dir=None,
-         name: str | None = None, folds=None, validate: bool = True, n_expected: int | None = N_TEST) -> Path:
+         name: str | None = None, folds=None, validate: bool = True, n_expected: int | None = N_TEST,
+         prior=None) -> Path:
     run_dir = Path(run_dir)
     if validate:
         bad = {k: v for k, v in validate_run(run_dir).items() if v and k != "meta.json"}
         if bad:
             raise SubmissionError(f"{run_dir} fails validation: {bad}")
-    df, _ = build(run_dir, super_score, sub_score, temperature, folds)
+    pr = resolve_prior(prior)
+    df, _ = build(run_dir, super_score, sub_score, temperature, folds, pr)
     errs = check(df, n_expected=n_expected)
     if errs:
         raise SubmissionError("; ".join(errs))
     model = run_dir.parent.name
     t = "T" if temperature else "noT"
-    name = name or f"{model}__{run_dir.name}__{super_score}-{sub_score}-{t}"
+    if pr is None:
+        suffix = ""
+    elif pr.name == "C_baseline_mix":
+        suffix = "__priorC"
+    else:
+        suffix = "__prior-" + "-".join(f"{x:g}" for x in pr.pi_t) + f"-a{pr.alpha:g}"
+    name = name or f"{model}__{run_dir.name}__{super_score}-{sub_score}-{t}{suffix}"
     commit, dirty = git_commit()
     record = {
         "file": f"{name}.csv",
         "model": model,
         "run": run_dir.name,
         "config": {"super_score": super_score, "sub_score": sub_score, "temperature": temperature,
-                   "calibrated_on_folds": sorted(int(f) for f in folds) if folds else "all fold files in the run"},
+                   "calibrated_on_folds": sorted(int(f) for f in folds) if folds else "all fold files in the run",
+                   "prior_correction": None if pr is None else {"name": pr.name, "pi_t": list(pr.pi_t),
+                                                                "alpha": pr.alpha, "groups": ["seen", "novel_sub", "novel_super"]}},
         "made_with_commit": commit,
         "made_with_dirty_tree": dirty,
         "created": dt.datetime.now().isoformat(timespec="seconds"),
@@ -168,12 +212,22 @@ def main(argv=None) -> int:
     ap.add_argument("--name", default=None, help="file name stem (default: <model>__<run>__<config>)")
     ap.add_argument("--out", type=Path, default=None, help="default results/submissions")
     ap.add_argument("--folds", nargs="*", type=int, default=None, help="calibrate on these folds (default: all)")
+    ap.add_argument("--prior", default="none",
+                    help="V5 prior correction: none (A), baseline (C: 21/51/28, alpha 1), or "
+                         "seen,novel_sub,novel_super masses, e.g. 0.5,0.2,0.3")
+    ap.add_argument("--alpha", type=float, default=1.0, help="strength, for a custom --prior mix")
     a = ap.parse_args(argv)
     if ":" not in a.pairs:
         ap.error("--pairs must look like super_score:sub_score")
     s, b = a.pairs.split(":", 1)
+    prior = a.prior
+    if prior not in ("none", "baseline"):
+        try:
+            prior = ([float(x) for x in prior.split(",")], a.alpha)
+        except ValueError:
+            ap.error("--prior must be none, baseline or three comma-separated masses")
     try:
-        path = make(a.run, s, b, a.temperature == "on", a.out, a.name, a.folds)
+        path = make(a.run, s, b, a.temperature == "on", a.out, a.name, a.folds, prior=prior)
     except (SubmissionError, FileNotFoundError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
@@ -182,4 +236,4 @@ def main(argv=None) -> int:
     return 0
 
 
-__all__ = ["COLUMNS", "N_TEST", "SubmissionError", "build", "check", "summary", "write", "make", "main"]
+__all__ = ["COLUMNS", "N_TEST", "SubmissionError", "resolve_prior", "build", "table_from_leaves", "check", "summary", "write", "make", "main"]
