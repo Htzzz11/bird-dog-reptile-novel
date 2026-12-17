@@ -1,0 +1,13 @@
+model,run,super_score,sub_score,temperature,correction,scenario,ce_super,ce_super_std,ce_sub,ce_sub_std,acc_super,acc_super_std,acc_super_seen,acc_super_seen_std,acc_super_unseen,acc_super_unseen_std,acc_sub,acc_sub_std,acc_sub_seen,acc_sub_seen_std,acc_sub_unseen,acc_sub_unseen_std,ece_super,ece_sub
+v2_dinov2_small_frozen,2026-12-11_382fed2,knn10,knn10,True,A_none,val,0.0617,,0.1771,,98.4700,,97.2942,,99.5309,,92.3209,,64.8555,,96.9651,,0.0045,0.0037
+v2_dinov2_small_frozen,2026-12-11_382fed2,knn10,knn10,True,A_none,baseline_mix,0.0681,0.0546,0.2673,0.0587,98.0836,1.4233,97.5140,1.9067,99.5481,0.2541,88.6992,2.9688,66.7917,10.3026,94.5227,1.5958,0.0137,0.0234
+v2_dinov2_small_frozen,2026-12-11_382fed2,knn10,knn10,True,A_none,dirichlet,0.0407,0.0558,0.3783,0.1483,98.8912,1.5456,98.6935,1.9713,99.5391,0.4198,82.6925,7.7254,66.7586,11.2932,95.5865,3.6502,,
+v2_dinov2_small_frozen,2026-12-11_382fed2,knn10,knn10,True,B_fold_lofo,val,0.0644,,0.2169,,98.3739,,97.4793,,99.1810,,90.7533,,86.3873,,91.4915,,0.0062,0.0078
+v2_dinov2_small_frozen,2026-12-11_382fed2,knn10,knn10,True,B_fold_lofo,baseline_mix,0.0664,0.0502,0.3427,0.0761,98.1164,1.3526,97.7042,1.8511,99.1765,0.3658,85.2754,4.0500,86.2917,3.6548,85.0053,4.4874,0.0149,0.0258
+v2_dinov2_small_frozen,2026-12-11_382fed2,knn10,knn10,True,B_fold_lofo,dirichlet,0.0412,0.0518,0.3178,0.1274,98.8693,1.4756,98.7965,1.8980,99.1578,0.6559,87.1330,5.8017,86.2725,4.5471,87.9409,8.6734,,
+v2_dinov2_small_frozen,2026-12-11_382fed2,knn10,knn10,True,B_fold_all,val,0.0632,,0.2183,,98.3864,,97.5057,,99.1810,,90.6613,,86.5607,,91.3547,,0.0062,0.0076
+v2_dinov2_small_frozen,2026-12-11_382fed2,knn10,knn10,True,B_fold_all,baseline_mix,0.0642,0.0485,0.3452,0.0749,98.1305,1.3643,97.7239,1.8332,99.1760,0.4333,85.1199,4.0078,86.4792,3.6296,84.7586,4.3784,0.0142,0.0259
+v2_dinov2_small_frozen,2026-12-11_382fed2,knn10,knn10,True,B_fold_all,dirichlet,0.0401,0.0497,0.3175,0.1280,98.8766,1.4813,98.8067,1.8887,99.1560,0.7384,87.1076,5.8512,86.4699,4.5207,87.7390,8.7464,,
+v2_dinov2_small_frozen,2026-12-11_382fed2,knn10,knn10,True,C_baseline_mix,val,0.0715,,0.1772,,98.0938,,97.7701,,98.3858,,92.2916,,63.1792,,97.2143,,0.0126,0.0047
+v2_dinov2_small_frozen,2026-12-11_382fed2,knn10,knn10,True,C_baseline_mix,baseline_mix,0.0628,0.0396,0.2667,0.0587,98.0828,1.2298,97.9731,1.7042,98.3650,0.7527,88.6836,2.8758,65.2083,10.6919,94.9238,1.5330,0.0156,0.0242
+v2_dinov2_small_frozen,2026-12-11_382fed2,knn10,knn10,True,C_baseline_mix,dirichlet,0.0426,0.0425,0.3853,0.1521,98.7619,1.3858,98.9373,1.7511,98.3387,1.2152,82.1695,7.9715,65.1698,11.6978,95.9153,3.4645,,

@@ -1,0 +1,13 @@
+model,run,super_score,sub_score,temperature,correction,scenario,ce_super,ce_super_std,ce_sub,ce_sub_std,acc_super,acc_super_std,acc_super_seen,acc_super_seen_std,acc_super_unseen,acc_super_unseen_std,acc_sub,acc_sub_std,acc_sub_seen,acc_sub_seen_std,acc_sub_unseen,acc_sub_unseen_std,ece_super,ece_sub
+clip_b32_linear,2026-12-15_5292b00,maxcos,energy,True,A_none,val,0.0732,,0.2173,,97.5880,,96.8006,,98.2983,,91.2215,,58.9306,,96.6817,,0.0028,0.0055
+clip_b32_linear,2026-12-15_5292b00,maxcos,energy,True,A_none,baseline_mix,0.0730,0.0314,0.3266,0.0592,97.5455,1.2110,97.2268,1.8888,98.3650,1.1289,87.0209,2.0605,57.0625,3.7782,94.9845,2.3545,0.0111,0.0207
+clip_b32_linear,2026-12-15_5292b00,maxcos,energy,True,A_none,dirichlet,0.0485,0.0386,0.4906,0.1630,98.4147,1.4069,98.4806,1.7952,98.3718,1.2383,78.6426,7.3951,57.1092,5.5910,95.9915,3.4958,,
+clip_b32_linear,2026-12-15_5292b00,maxcos,energy,True,B_fold_lofo,val,0.0783,,0.2819,,97.4417,,96.9240,,97.9087,,87.7560,,82.0520,,88.7206,,0.0028,0.0115
+clip_b32_linear,2026-12-15_5292b00,maxcos,energy,True,B_fold_lofo,baseline_mix,0.0742,0.0277,0.4218,0.1254,97.5237,1.1584,97.3506,1.9866,97.9687,1.6130,81.5247,6.5498,80.3125,3.4767,81.8470,8.6994,0.0112,0.0406
+clip_b32_linear,2026-12-15_5292b00,maxcos,energy,True,B_fold_lofo,dirichlet,0.0500,0.0383,0.3995,0.1441,98.3745,1.4162,98.5683,1.8248,97.9706,1.7390,83.0748,6.7467,80.3548,4.3426,85.3608,11.6223,,
+clip_b32_linear,2026-12-15_5292b00,maxcos,energy,True,B_fold_all,val,0.0746,,0.2772,,97.5755,,96.9681,,98.1234,,88.0528,,82.0809,,89.0627,,0.0035,0.0121
+clip_b32_linear,2026-12-15_5292b00,maxcos,energy,True,B_fold_all,baseline_mix,0.0716,0.0285,0.4159,0.1118,97.6195,1.1927,97.3966,1.9214,98.1926,1.2961,81.9179,5.8246,80.3958,3.1486,82.3226,7.5532,0.0111,0.0378
+clip_b32_linear,2026-12-15_5292b00,maxcos,energy,True,B_fold_all,dirichlet,0.0478,0.0369,0.3965,0.1403,98.4538,1.3766,98.5925,1.7722,98.2007,1.4075,83.3244,6.4805,80.4299,4.1201,85.7493,10.8066,,
+clip_b32_linear,2026-12-15_5292b00,maxcos,energy,True,C_baseline_mix,val,0.0843,,0.2183,,97.1365,,97.8583,,96.4854,,91.2089,,57.6879,,96.8771,,0.0046,0.0052
+clip_b32_linear,2026-12-15_5292b00,maxcos,energy,True,C_baseline_mix,baseline_mix,0.0667,0.0172,0.3274,0.0582,97.7584,0.7048,98.1840,1.4273,96.6638,2.4949,87.0054,2.0158,55.8958,3.9551,95.2750,2.2494,0.0088,0.0206
+clip_b32_linear,2026-12-15_5292b00,maxcos,energy,True,C_baseline_mix,dirichlet,0.0491,0.0332,0.4995,0.1670,98.3689,1.2202,99.0169,1.3073,96.6561,2.6622,78.2528,7.5892,55.9421,5.7114,96.2214,3.3121,,
