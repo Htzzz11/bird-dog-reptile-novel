@@ -1,0 +1,5 @@
+key,name,description,submitted,file,super_acc,super_seen,super_unseen,sub_acc,sub_seen,sub_unseen
+baseline,CLIP B/32 baseline (course),Published baseline from the competition handout.,,,80.42,99.14,32.91,13.10,60.75,0.24
+v0_linear,V0 CLIP B/32 Linear Probe,Linear probe on frozen CLIP ViT-B/32 features.,2026-12-15 14:16 ET,clip_b32_linear__2026-12-15_5292b00__maxcos-energy-T.csv,88.49,96.65,67.78,77.45,83.68,75.77
+v5_ens_a,V5 Ensemble A,"Calibrated ensemble (DINOv2, CLIP B/32, ResNet-50, CLIP L/14), no prior correction.",2026-12-16 00:13 ET,ensemble__2026-12-16_eed9d76__priorA.csv,95.01,97.48,88.73,91.24,77.75,94.89
+v5_ens_c,V5 Ensemble C,"Calibrated ensemble (DINOv2, CLIP B/32, ResNet-50, CLIP L/14), prior corrected.",2026-12-16 00:14 ET,ensemble__2026-12-16_eed9d76__priorC.csv,91.84,97.97,76.30,91.14,76.57,95.07
